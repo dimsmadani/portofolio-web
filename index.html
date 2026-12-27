@@ -187,16 +187,16 @@
   @media (max-width:780px){ .sheet-grid{ grid-template-columns:1fr; } }
 
   /* ---------- project thumbnails ---------- */
-  .proj-thumbs{ margin-top:16px; display:flex; gap:8px; }
+  .proj-thumbs{ margin-top:16px; display:flex; gap:8px; flex-wrap:wrap; }
   .proj-thumbs button{
-    all:unset; cursor:pointer; width:64px; height:64px; border-radius:2px; overflow:hidden;
-    border:1px solid var(--line); flex-shrink:0;
+    all:unset; cursor:pointer; width:96px; height:60px; border-radius:3px; overflow:hidden;
+    border:1px solid var(--line); flex-shrink:0; background:var(--bg); transition:border-color .15s, transform .15s;
   }
   .proj-thumbs button img{ width:100%; height:100%; object-fit:cover; display:block; }
-  .proj-thumbs button:hover{ border-color: var(--accent); }
+  .proj-thumbs button:hover{ border-color: var(--accent); transform:translateY(-1px); }
   .proj-thumbs .more{
-    display:flex; align-items:center; justify-content:center;
-    font-family:'JetBrains Mono', monospace; font-size:11px; color:var(--muted); background:var(--bg);
+    display:flex; align-items:center; justify-content:center; width:60px;
+    font-family:'JetBrains Mono', monospace; font-size:11.5px; color:var(--accent); background:rgba(100,217,255,0.06);
   }
 
   /* ---------- lightbox ---------- */
@@ -205,7 +205,7 @@
     display:none; align-items:center; justify-content:center; flex-direction:column; padding:40px 20px;
   }
   .lightbox.open{ display:flex; }
-  .lightbox img{ max-width:min(720px, 90vw); max-height:70vh; object-fit:contain; border:1px solid var(--line); }
+  .lightbox img{ max-width:min(960px, 92vw); max-height:76vh; object-fit:contain; border:1px solid var(--line); }
   .lightbox-meta{ margin-top:16px; font-family:'JetBrains Mono', monospace; font-size:12.5px; color:var(--muted); text-align:center; }
   .lightbox-nav{ margin-top:20px; display:flex; gap:14px; align-items:center; }
   .lightbox-nav button{
@@ -436,7 +436,10 @@
       spec: "SPEC: Python · FastAPI · XGBoost · SQLite · Docker · pytest",
       metrics: ["MAE 2,45 bln (vs 11,11 baseline)", "R² 0,911", "14/14 pytest", "Docker Ready"],
       github: "https://github.com/dimsmadani/kalibrasi-adaptif-eagle-asia",
-      images: []
+      images: [
+        { src: "assets/projects/kalibrasi-1.webp", caption: "Dashboard Jadwal Dinamis & Peringatan Status Alat (XGBoost)" },
+        { src: "assets/projects/kalibrasi-2.webp", caption: "Modul Data Alat & Hak Akses RBAC (Admin, Penyelia, Teknisi)" },
+      ]
     },
     {
       meta: "TYPE: NLP CHATBOT & RECOMMENDER",
@@ -445,7 +448,11 @@
       spec: "SPEC: Python · FastAPI · IndoBERT · Hybrid CBF · Docker · pytest",
       metrics: ["95,07% NLU Accuracy", "91,35% MAP@5", "94,33% NDCG@5", "11/11 pytest"],
       github: "https://github.com/dimsmadani/motor-chatbot-bert-cbf",
-      images: []
+      images: [
+        { src: "assets/projects/motorec-1.webp", caption: "Workspace Percakapan & Pipeline Inspeksi NLU IndoBERT Real-Time" },
+        { src: "assets/projects/motorec-2.webp", caption: "Katalog 200 Varian Motor Indonesia dengan Filter Cepat" },
+        { src: "assets/projects/motorec-3.webp", caption: "Panel Evaluasi Model: 5-Fold CV & Perbandingan Top-5 CBF" },
+      ]
     },
     {
       meta: "TYPE: HEALTHCARE WEB SYSTEM",
@@ -454,7 +461,12 @@
       spec: "SPEC: Next.js · TypeScript · React · Tailwind CSS",
       metrics: ["Modern Web UI", "Modular Architecture"],
       github: "https://github.com/dimsmadani/simrs-khanza-web",
-      images: []
+      images: [
+        { src: "assets/projects/simrs-1-dashboard.webp", caption: "Dashboard Utama SIMRS Khanza Web — Navigasi Modul RS" },
+        { src: "assets/projects/simrs-2-pendaftaran.webp", caption: "Modul Pendaftaran & Registrasi Poliklinik" },
+        { src: "assets/projects/simrs-3-antrean.webp", caption: "Modul Kontrol Antrean Poli Real-Time" },
+        { src: "assets/projects/simrs-4-pasien.webp", caption: "Data Master Pasien & Nomor Rekam Medis (No. RM)" },
+      ]
     },
     {
       meta: "TYPE: DATA ANALYTICS CASE STUDY",
@@ -462,7 +474,12 @@
       desc: "Analisis 9.994 transaksi penjualan (2014–2017) menggunakan multi-table BigQuery SQL (JOIN, CTE, HAVING) dan Python untuk mengungkap kebocoran margin -$135K dari 13,9% pesanan berdiskon >20% serta merumuskan batas diskon optimal 20%.",
       spec: "SPEC: Google BigQuery SQL · Python (Pandas, Matplotlib) · Excel",
       metrics: ["9.994 Transaksi", "+51% Sales Growth", "Optimal Cap <=20%"],
-      images: []
+      images: [
+        { src: "assets/projects/sales-3-dashboard.webp", caption: "Dashboard Utama — Pengaruh Diskon Terhadap Profit" },
+        { src: "assets/projects/sales-1-trend.webp", caption: "Visualisasi Tren Sales & Profit Tahunan (+51% Growth)" },
+        { src: "assets/projects/sales-2-discount.webp", caption: "Analisis Profit per Tier Diskon (Batas Optimal <= 20%)" },
+        { src: "assets/projects/sales-4-bigquery.webp", caption: "Proyek SQL Multi-Tabel Tokopaedi di Google BigQuery" },
+      ]
     },
     {
       meta: "TYPE: ANDROID APPLICATION",

@@ -4,23 +4,24 @@
   const root = document.documentElement;
   const body = document.body;
 
-  // ---------- 1. Theme Toggle (Light Warm default / Dark Warm) ----------
-  const THEME_KEY = 'madani-portfolio-theme';
+  // ---------- 1. Theme Toggle (Dark Warm default / Light Warm toggle) ----------
+  const THEME_KEY = 'madani-portfolio-theme-v2';
   const themeBtn = document.getElementById('themeToggle');
   const themeLabel = document.getElementById('themeLabel');
   const iconSun = document.getElementById('iconSun');
   const iconMoon = document.getElementById('iconMoon');
 
   function applyTheme(theme) {
-    root.setAttribute('data-theme', theme);
-    const isDark = theme === 'dark';
+    const resolved = theme === 'light' ? 'light' : 'dark';
+    root.setAttribute('data-theme', resolved);
+    const isLight = resolved === 'light';
     if (themeBtn) {
-      themeBtn.setAttribute('aria-pressed', String(isDark));
-      themeBtn.setAttribute('aria-label', isDark ? 'Ganti ke tema terang' : 'Ganti ke tema gelap');
+      themeBtn.setAttribute('aria-pressed', String(isLight));
+      themeBtn.setAttribute('aria-label', isLight ? 'Switch to dark theme' : 'Switch to light theme');
     }
-    if (themeLabel) themeLabel.textContent = isDark ? 'Terang' : 'Gelap';
-    if (iconSun) iconSun.style.display = isDark ? 'block' : 'none';
-    if (iconMoon) iconMoon.style.display = isDark ? 'none' : 'block';
+    if (themeLabel) themeLabel.textContent = isLight ? 'Dark' : 'Light';
+    if (iconSun) iconSun.style.display = isLight ? 'none' : 'block';
+    if (iconMoon) iconMoon.style.display = isLight ? 'block' : 'none';
   }
 
   const savedTheme = (() => {
@@ -30,11 +31,11 @@
       return null;
     }
   })();
-  applyTheme(savedTheme === 'dark' ? 'dark' : 'light');
+  applyTheme(savedTheme === 'light' ? 'light' : 'dark');
 
   if (themeBtn) {
     themeBtn.addEventListener('click', () => {
-      const next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      const next = root.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
       applyTheme(next);
       try {
         localStorage.setItem(THEME_KEY, next);
@@ -44,7 +45,64 @@
     });
   }
 
-  // ---------- 2. Mobile Navigation Drawer ----------
+  // ---------- 2. Scroll Progress Hairline + Active Nav Location ----------
+  const progressBar = document.getElementById('scrollProgress');
+  const navLinks = Array.from(document.querySelectorAll('.site-nav a[href^="#"]'));
+  const observedSections = navLinks
+    .map((a) => document.querySelector(a.getAttribute('href')))
+    .filter(Boolean);
+
+  function updateScrollProgress() {
+    if (!progressBar) return;
+    const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+    const ratio = maxScroll > 0 ? Math.min(1, Math.max(0, window.scrollY / maxScroll)) : 0;
+    progressBar.style.transform = `scaleX(${ratio})`;
+  }
+
+  window.addEventListener('scroll', updateScrollProgress, { passive: true });
+  window.addEventListener('resize', updateScrollProgress, { passive: true });
+  updateScrollProgress();
+
+  if ('IntersectionObserver' in window && observedSections.length > 0) {
+    const navObserver = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+          const id = `#${entry.target.id}`;
+          navLinks.forEach((link) => {
+            if (link.getAttribute('href') === id) {
+              link.setAttribute('aria-current', 'location');
+            } else {
+              link.removeAttribute('aria-current');
+            }
+          });
+        });
+      },
+      { rootMargin: '-25% 0px -60% 0px' }
+    );
+    observedSections.forEach((sec) => navObserver.observe(sec));
+  }
+
+  // ---------- 3. Subtle Section Reveal (MOTION 2) ----------
+  const revealEls = Array.from(document.querySelectorAll('.reveal'));
+  if ('IntersectionObserver' in window && revealEls.length > 0) {
+    const revealObserver = new IntersectionObserver(
+      (entries, obs) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-visible');
+            obs.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.08 }
+    );
+    revealEls.forEach((el) => revealObserver.observe(el));
+  } else {
+    revealEls.forEach((el) => el.classList.add('is-visible'));
+  }
+
+  // ---------- 4. Mobile Navigation Drawer ----------
   const menuBtn = document.getElementById('menuToggle');
   const mobileDrawer = document.getElementById('mobileDrawer');
 
@@ -52,7 +110,7 @@
     if (!menuBtn || !mobileDrawer) return;
     mobileDrawer.classList.toggle('open', open);
     menuBtn.setAttribute('aria-expanded', String(open));
-    menuBtn.setAttribute('aria-label', open ? 'Tutup menu navigasi' : 'Buka menu navigasi');
+    menuBtn.setAttribute('aria-label', open ? 'Close navigation menu' : 'Open navigation menu');
   }
 
   if (menuBtn && mobileDrawer) {
@@ -72,7 +130,7 @@
     });
   }
 
-  // ---------- 3. Kinetic Moving Text (Hero Role Roller + Ticker Pause/Play) ----------
+  // ---------- 5. Kinetic Moving Text (Hero Role Roller + Ticker Pause/Play) ----------
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const roleItems = Array.from(document.querySelectorAll('.role-item'));
   const motionToggle = document.getElementById('motionToggle');
@@ -88,9 +146,9 @@
     body.classList.toggle('motion-paused', motionPaused);
     if (motionToggle) {
       motionToggle.setAttribute('aria-pressed', String(motionPaused));
-      motionToggle.setAttribute('aria-label', motionPaused ? 'Putar animasi teks' : 'Jeda animasi teks');
+      motionToggle.setAttribute('aria-label', motionPaused ? 'Play text motion' : 'Pause text motion');
     }
-    if (motionLabel) motionLabel.textContent = motionPaused ? 'Putar' : 'Jeda';
+    if (motionLabel) motionLabel.textContent = motionPaused ? 'Play' : 'Pause';
     if (iconPause) iconPause.style.display = motionPaused ? 'none' : 'block';
     if (iconPlay) iconPlay.style.display = motionPaused ? 'block' : 'none';
   }
@@ -105,7 +163,6 @@
 
     const nextEl = roleItems[activeRoleIdx];
     nextEl.classList.remove('is-exit');
-    // Force reflow so entry starts cleanly from bottom
     void nextEl.offsetWidth;
     nextEl.classList.add('is-active');
 
@@ -143,7 +200,7 @@
     });
   }
 
-  // ---------- 4. Render Portfolio Data ----------
+  // ---------- 6. Render Portfolio Data ----------
   const techStack = window.PORTFOLIO_STACK || [];
   const expertise = window.PORTFOLIO_EXPERTISE || [];
   const timeline = window.PORTFOLIO_TIMELINE || [];
@@ -195,17 +252,15 @@
       .join('');
   }
 
-  // ---------- 5. Projects + Category Filter ----------
+  // ---------- 7. Projects + Category Filter ----------
   const sheetGrid = document.getElementById('sheetGrid');
   const filterBtns = Array.from(document.querySelectorAll('.filter-btn'));
-  let currentFilter = 'all';
 
   const externalSvg =
     '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7"/><path d="M7 7h10v10"/></svg>';
 
   function renderProjects(filterKey) {
     if (!sheetGrid) return;
-    currentFilter = filterKey;
 
     const indexed = projects
       .map((p, origIdx) => ({ p, origIdx }))
@@ -213,7 +268,7 @@
 
     if (indexed.length === 0) {
       sheetGrid.innerHTML =
-        '<div class="empty-state">Belum ada proyek pada kategori ini. Pilih kategori Semua untuk melihat seluruh portofolio.</div>';
+        '<div class="empty-state">No projects match this category yet. Select All to view the full portfolio.</div>';
       return;
     }
 
@@ -237,7 +292,7 @@
             ? `<a class="text-action is-accent" href="${p.github}" target="_blank" rel="noopener noreferrer">GitHub Repo ${externalSvg}</a>`
             : '',
           hasImages
-            ? `<button type="button" class="text-action" data-proj="${origIdx}" data-img="0">Buka Galeri (${p.images.length})</button>`
+            ? `<button type="button" class="text-action" data-proj="${origIdx}" data-img="0">Open Gallery (${p.images.length})</button>`
             : '',
         ]
           .filter(Boolean)
@@ -248,13 +303,13 @@
             shownImgs
               .map(
                 (img, ii) =>
-                  `<button type="button" class="thumb-btn" data-proj="${origIdx}" data-img="${ii}" aria-label="Lihat tangkapan layar ${ii + 1}: ${img.caption}">
+                  `<button type="button" class="thumb-btn" data-proj="${origIdx}" data-img="${ii}" aria-label="View screenshot ${ii + 1}: ${img.caption}">
                     <img src="${img.src}" alt="${img.caption}" width="88" height="56" loading="lazy">
                   </button>`
               )
               .join('') +
             (extraCount > 0
-              ? `<button type="button" class="thumb-more mono" data-proj="${origIdx}" data-img="${maxThumbs}" aria-label="Lihat ${extraCount} tangkapan layar lainnya">+${extraCount}</button>`
+              ? `<button type="button" class="thumb-more mono" data-proj="${origIdx}" data-img="${maxThumbs}" aria-label="View ${extraCount} more screenshots">+${extraCount}</button>`
               : '') +
             `</div>`
           : '';
@@ -262,7 +317,10 @@
         const contentCol = `
           <div>
             <div class="project-top">
-              <span class="project-num mono">${String(origIdx + 1).padStart(2, '0')}</span>
+              <span class="project-num-group">
+                <span class="project-num mono">${String(origIdx + 1).padStart(2, '0')}</span>
+                ${isFeatured ? '<span class="featured-tag">Featured</span>' : ''}
+              </span>
               <span>${p.meta}</span>
             </div>
             <h3 class="project-title">${p.title}</h3>
@@ -280,8 +338,9 @@
             <article class="project-card is-featured">
               ${contentCol}
               <div class="project-media">
-                <button type="button" class="project-hero-shot" data-proj="${origIdx}" data-img="0" aria-label="Perbesar tangkapan layar utama: ${lead.caption}">
+                <button type="button" class="project-hero-shot" data-proj="${origIdx}" data-img="0" aria-label="Expand primary screenshot: ${lead.caption}">
                   <img src="${lead.src}" alt="${lead.caption}" width="640" height="400" loading="lazy">
+                  <span class="shot-cue" aria-hidden="true">Expand (${p.images.length})</span>
                 </button>
                 ${thumbsHtml}
               </div>
@@ -304,7 +363,7 @@
 
   renderProjects('all');
 
-  // ---------- 6. Lightbox Gallery (Accessible + Keyboard + Focus Return) ----------
+  // ---------- 8. Lightbox Gallery (Accessible + Keyboard + Focus Return) ----------
   const lightbox = document.getElementById('lightbox');
   const lightboxImg = document.getElementById('lightboxImg');
   const lightboxMeta = document.getElementById('lightboxMeta');
@@ -384,7 +443,7 @@
     if (e.key === 'ArrowLeft' && lightboxPrev) lightboxPrev.click();
   });
 
-  // ---------- 7. Contact Form + Copy Email ----------
+  // ---------- 9. Contact Form + Copy Email ----------
   const contactForm = document.getElementById('contactForm');
   const formStatus = document.getElementById('formStatus');
 
@@ -393,20 +452,20 @@
       e.preventDefault();
       const name = document.getElementById('f-name').value.trim();
       const email = document.getElementById('f-email').value.trim();
-      const subject = document.getElementById('f-subject').value.trim() || 'Pesan dari Portofolio';
+      const subject = document.getElementById('f-subject').value.trim() || 'Portfolio Inquiry';
       const message = document.getElementById('f-message').value.trim();
 
       if (!name || !email || !message) {
         if (formStatus) {
-          formStatus.textContent = 'Mohon lengkapi nama, email, dan pesan sebelum mengirim.';
+          formStatus.textContent = 'Please fill in your name, email, and message before sending.';
           formStatus.className = 'form-status is-visible is-error';
         }
         return;
       }
 
-      const bodyText = `Nama: ${name}\nEmail: ${email}\n\n${message}`;
+      const bodyText = `Name: ${name}\nEmail: ${email}\n\n${message}`;
       if (formStatus) {
-        formStatus.textContent = 'Aplikasi email Anda sedang dibuka dengan draf pesan ini. Anda juga dapat mengirim langsung ke dimasmadani44@gmail.com.';
+        formStatus.textContent = 'Opening your email app with this draft. You can also write directly to dimasmadani44@gmail.com.';
         formStatus.className = 'form-status is-visible is-success';
       }
       window.location.href = `mailto:dimasmadani44@gmail.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(bodyText)}`;
@@ -419,12 +478,12 @@
       const emailText = 'dimasmadani44@gmail.com';
       try {
         await navigator.clipboard.writeText(emailText);
-        copyEmailBtn.textContent = 'Tersalin';
+        copyEmailBtn.textContent = 'Copied';
       } catch {
         copyEmailBtn.textContent = emailText;
       }
       window.setTimeout(() => {
-        copyEmailBtn.textContent = 'Salin';
+        copyEmailBtn.textContent = 'Copy';
       }, 2200);
     });
   }
